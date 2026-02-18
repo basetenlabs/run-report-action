@@ -167,7 +167,19 @@ export function formatReportToMarkdown(
 
 	markdown.push(...tableHeaders);
 
-	prepareReportActions(report, slowThreshold).forEach((action, index) => {
+	// Prepare all actions and separate failed from non-failed
+	const allActions = prepareReportActions(report, slowThreshold);
+	const failedActions = allActions.filter(
+		(action) => action.status === 'failed' || action.status === 'failed-and-abort',
+	);
+	const nonFailedActions = allActions.filter(
+		(action) => action.status !== 'failed' && action.status !== 'failed-and-abort',
+	);
+
+	// Prioritize failed actions - show them first above the fold
+	const prioritizedActions = [...failedActions, ...nonFailedActions];
+
+	prioritizedActions.forEach((action, index) => {
 		const row = `| ${action.icon} | \`${action.label}\` | ${action.time} | ${formatStatusLabel(
 			action.status,
 		)} | ${action.comments.join(', ')} |`;
