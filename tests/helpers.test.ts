@@ -90,6 +90,12 @@ describe('formatReportToMarkdown()', () => {
 			formatReportToMarkdown(require('./__fixtures__/durations.json'), { ...options, limit: 3 }),
 		).toMatchSnapshot();
 	});
+
+	it('prioritizes failed tasks above the fold when limit is exceeded', () => {
+		expect(
+			formatReportToMarkdown(require('./__fixtures__/flakiness.json'), { ...options, limit: 2 }),
+		).toMatchSnapshot();
+	});
 });
 
 describe('sortReport()', () => {
